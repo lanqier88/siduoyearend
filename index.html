@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="虚构政府年度结算档案：输入身份，生成属于你的十二条年度事件。" />
+  <title>年度结算档案 · 216</title>
+  <style>
+    :root {
+      --ink: #182437;
+      --muted: #65738a;
+      --paper: #f5f7fb;
+      --line: #dfe5ef;
+      --navy: #152840;
+      --navy-2: #203a5a;
+      --cyan: #57d7e9;
+      --gold: #e8b85e;
+      --danger: #c65b68;
+      --shadow: 0 24px 60px rgba(21,40,64,.12);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(87,215,233,.15), transparent 26rem),
+        radial-gradient(circle at 90% 8%, rgba(232,184,94,.12), transparent 28rem),
+        #eef2f7;
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; }
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 72px);
+      color: #f6fbff;
+      background: linear-gradient(100deg, #122239, #1b3b5b 62%, #224c6b);
+      box-shadow: 0 4px 18px rgba(9, 25, 43, .22);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .06em; }
+    .brand-mark { width: 34px; height: 34px; display:grid; place-items:center; border: 1px solid rgba(255,255,255,.45); border-radius: 9px; color: var(--gold); font-size: 17px; }
+    .brand small { display:block; font-size: 10px; font-weight: 500; opacity: .65; letter-spacing: .18em; }
+    .topbar-badge { font-size: 12px; color: #b8d7e5; letter-spacing: .13em; }
+    .main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 72px; }
+    .hero { display:flex; justify-content:space-between; gap: 28px; align-items: end; margin-bottom: 28px; }
+    .eyebrow { margin:0 0 12px; color: #367688; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+    h1 { margin:0; font-size: clamp(32px, 5vw, 58px); line-height: 1.05; letter-spacing: -.05em; color: var(--navy); }
+    .hero p { max-width: 590px; margin: 16px 0 0; color: var(--muted); line-height: 1.8; font-size: 15px; }
+    .year-chip { flex: 0 0 auto; padding: 14px 18px; background: rgba(255,255,255,.67); border: 1px solid rgba(21,40,64,.1); border-radius: 14px; color: var(--navy); font-size: 12px; letter-spacing: .12em; box-shadow: 0 8px 26px rgba(30,50,75,.06); }
+    .workspace { display:grid; grid-template-columns: 370px minmax(0,1fr); gap: 24px; align-items:start; }
+    .panel { background: rgba(255,255,255,.86); border: 1px solid rgba(21,40,64,.1); border-radius: 22px; box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+    .form-panel { padding: 26px; position: sticky; top: 20px; }
+    .panel-head { display:flex; justify-content:space-between; gap: 12px; align-items:start; margin-bottom: 23px; }
+    .panel h2 { margin:0; font-size: 19px; letter-spacing: -.02em; }
+    .panel-head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .status-dot { width: 9px; height:9px; margin-top: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 5px rgba(87,215,233,.14); }
+    .field { margin-bottom: 18px; }
+    label { display:flex; justify-content:space-between; align-items:center; gap: 8px; margin-bottom: 8px; color: #394a61; font-size: 13px; font-weight: 700; }
+    .label-note { color: #8c9aae; font-size: 11px; font-weight: 400; }
+    input, select { width: 100%; min-height: 46px; border: 1px solid #d7e0eb; border-radius: 12px; padding: 0 14px; color: var(--ink); background: #fbfcfe; outline: none; transition: border .2s, box-shadow .2s, background .2s; }
+    input:focus, select:focus { border-color: #51c8db; box-shadow: 0 0 0 4px rgba(87,215,233,.16); background: white; }
+    .role-custom { margin-top: 9px; display:none; }
+    .role-custom.is-visible { display:block; }
+    .hint { margin: -5px 0 0; color: #8a98a9; font-size: 11px; line-height: 1.5; }
+    .privacy { display:flex; gap: 9px; padding: 12px; margin: 20px 0; background: #f3f7fb; border:1px solid #e3ebf3; border-radius: 12px; color: #64758a; font-size: 11px; line-height:1.55; }
+    .privacy-icon { color: #448ba1; font-weight:800; }
+    .primary, .secondary { width:100%; min-height: 48px; border-radius: 12px; border: 0; font-weight: 800; transition: transform .18s, box-shadow .18s, opacity .18s; }
+    .primary { color:white; background: linear-gradient(110deg, #18304c, #25627c); box-shadow: 0 12px 23px rgba(26,73,99,.21); }
+    .primary:hover { transform: translateY(-2px); box-shadow: 0 16px 28px rgba(26,73,99,.28); }
+    .secondary { color: #24445b; background: #eaf3f6; border:1px solid #d6e7ec; }
+    .secondary:hover { background:#e1eef2; }
+    .error { min-height: 18px; margin: 11px 0 0; color: var(--danger); font-size: 12px; }
+    .preview-panel { padding: 26px; min-height: 630px; }
+    .preview-empty { display:grid; place-items:center; min-height: 550px; padding: 40px; text-align:center; border: 1px dashed #cfdae6; border-radius: 16px; color: #8392a4; background: linear-gradient(135deg, rgba(247,250,253,.88), rgba(236,244,247,.58)); }
+    .empty-mark { width: 62px; height:62px; display:grid; place-items:center; margin: 0 auto 16px; border:1px solid #cedde9; border-radius:18px; color: #5a95a5; font-size: 26px; background:rgba(255,255,255,.72); }
+    .preview-empty h3 { color: #30435b; margin:0 0 8px; font-size: 18px; }
+    .preview-empty p { margin:0; max-width: 360px; font-size: 13px; line-height:1.7; }
+    .result-tools { display:flex; justify-content:space-between; align-items:center; gap: 14px; margin-bottom: 18px; }
+    .result-title { font-size: 19px; font-weight: 800; }
+    .result-subtitle { margin-top:4px; color:var(--muted); font-size: 12px; }
+    .tool-row { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+    .small-btn { min-height: 36px; padding: 0 12px; border:1px solid #d7e3ed; border-radius:10px; background:#fff; color:#34516c; font-size:12px; font-weight:700; }
+    .small-btn:hover { border-color:#9bcbd5; background:#f4fbfc; }
+    .card-preview { overflow:hidden; border-radius: 16px; border:1px solid #dae3ed; background: #f9fbfd; box-shadow: 0 12px 35px rgba(25,53,76,.1); }
+    .summary-card { position:relative; min-height: 1060px; padding: 35px 34px 30px; color:#edf7fb; overflow:hidden; background: linear-gradient(150deg, #102337 0%, #173b56 48%, #102c42 100%); }
+    .summary-card::before, .summary-card::after { content:""; position:absolute; pointer-events:none; border:1px solid rgba(112,220,234,.2); transform:rotate(32deg); }
+    .summary-card::before { width: 320px; height:320px; right:-120px; top:-130px; border-radius:45px; box-shadow: 0 0 0 19px rgba(87,215,233,.04), 0 0 0 43px rgba(87,215,233,.03); }
+    .summary-card::after { width: 180px; height:180px; left:-90px; bottom:-65px; border-radius:35px; }
+    .card-grid-lines { position:absolute; inset:0; opacity:.12; background-image:linear-gradient(rgba(141,220,232,.3) 1px, transparent 1px),linear-gradient(90deg, rgba(141,220,232,.3) 1px, transparent 1px); background-size: 38px 38px; mask-image: linear-gradient(to bottom, black, transparent 68%); pointer-events:none; }
+    .card-top, .identity, .title-block, .events, .card-footer { position:relative; z-index:1; }
+    .card-top { display:flex; justify-content:space-between; align-items:start; padding-bottom:20px; border-bottom: 1px solid rgba(184,230,235,.24); }
+    .card-kicker { color:var(--cyan); font-size:10px; letter-spacing:.22em; }
+    .card-code { color:rgba(232,248,250,.58); font-size:10px; letter-spacing:.12em; }
+    .identity { display:flex; justify-content:space-between; align-items:end; gap:20px; padding: 26px 0 20px; }
+    .identity-name { margin:0; font-size: 31px; letter-spacing: -.06em; word-break: break-all; }
+    .identity-meta { margin-top:8px; color:#acd0d6; font-size:12px; line-height:1.8; }
+    .seal { width:62px; height:62px; display:grid; place-items:center; flex:0 0 auto; border:1px solid rgba(232,184,94,.56); border-radius: 50%; color:var(--gold); font-size:10px; text-align:center; line-height:1.4; transform:rotate(-11deg); }
+    .title-block { padding: 21px 20px; margin-bottom:18px; border-left: 3px solid var(--gold); background: rgba(5,17,29,.2); }
+    .title-label { color: #a8c8cf; font-size:11px; letter-spacing:.12em; }
+    .annual-title { margin-top:8px; font-size: 22px; font-weight:800; letter-spacing:-.04em; }
+    .annual-desc { margin-top:7px; color:#bfd9dd; font-size:12px; line-height:1.6; }
+    .events { display:grid; gap: 9px; }
+    .event-item { display:grid; grid-template-columns: 48px 1fr; gap: 10px; padding: 12px 13px; border:1px solid rgba(183,230,235,.14); border-radius:8px; background: rgba(8,24,38,.27); }
+    .event-index { color:var(--gold); font-family: "Microsoft YaHei", sans-serif; font-size:10px; font-weight:700; padding-top:2px; }
+    .event-title { margin:0 0 5px; color:#f2f9fa; font-size:12px; font-weight:800; }
+    .event-copy { margin:0; color:#b9d2d7; font-size:10px; line-height:1.55; }
+    .event-result { margin:6px 0 0; color:#e8b85e; font-size:10px; line-height:1.5; }
+    .event-result strong { color:#f3cf86; }
+    .card-footer { display:flex; justify-content:space-between; gap:14px; margin-top: 20px; padding-top:14px; border-top:1px solid rgba(184,230,235,.22); color:rgba(191,220,224,.62); font-size:10px; }
+    .history { margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+    .history-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .history h3 { margin:0; font-size:13px; }
+    .history-clear { color:#8391a3; background:none; border:0; padding:2px; font-size:11px; }
+    .history-list { display:flex; flex-wrap:wrap; gap:7px; }
+    .history-item { max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:6px 9px; border-radius:8px; color:#66778d; background:#f4f7fa; font-size:11px; }
+    .toast { position:fixed; left:50%; bottom: 28px; transform:translate(-50%, 18px); padding:11px 16px; border-radius:10px; color:#fff; background:#172b43; box-shadow:0 10px 24px rgba(10,25,42,.25); opacity:0; pointer-events:none; transition:opacity .22s, transform .22s; font-size:13px; z-index:10; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    footer { padding: 0 20px 40px; text-align:center; color:#8794a5; font-size:11px; }
+    @media (max-width: 880px) {
+      .hero { align-items:start; flex-direction:column; }
+      .workspace { grid-template-columns: 1fr; }
+      .form-panel { position:static; }
+      .preview-panel { min-height: auto; }
+    }
+    @media (max-width: 580px) {
+      .topbar { height:64px; padding:0 18px; }
+      .topbar-badge { display:none; }
+      .main { width:min(100% - 20px, 1180px); padding-top:30px; }
+      .form-panel, .preview-panel { padding:18px; border-radius:17px; }
+      .result-tools { align-items:start; flex-direction:column; }
+      .tool-row { justify-content:flex-start; }
+      .summary-card { padding:25px 18px 22px; }
+      .identity-name { font-size:27px; }
+      .annual-title { font-size:19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">✦</div><div><div>年度结算档案</div><small>FICTIONAL GOVERNMENT ARCHIVE</small></div></div>
+      <div class="topbar-badge">CLASSIFIED · 216</div>
+    </header>
+
+    <main class="main">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">year-end summary generator</p>
+          <h1>把这一年，写成一份档案。</h1>
+          <p>输入你的姓名或代号、种族与职位，系统将从虚构世界的年度事件库中随机抽取 12 条记录，生成一份可以保存、转发的年终结算卡片。</p>
+        </div>
+        <div class="year-chip">档案年度　216 / 12 / 31</div>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel form-panel">
+          <div class="panel-head"><div><h2>建立个人档案</h2><p>所有内容仅在当前浏览器本地生成。</p></div><span class="status-dot"></span></div>
+          <form id="generatorForm" novalidate>
+            <div class="field">
+              <label for="name">姓名 / 代号 <span class="label-note">可用中文音译、英文或混合写法</span></label>
+              <input id="name" name="name" type="text" minlength="2" maxlength="12" autocomplete="off" placeholder="例如：鲍勃Bob、Lumiere-7、R-17" />
+            </div>
+            <div class="field">
+              <label for="race">种族</label>
+              <select id="race" name="race">
+                <option value="普赛尔">普赛尔</option>
+                <option value="莫尔申">莫尔申</option>
+                <option value="法斯特">法斯特</option>
+                <option value="德尔斯">德尔斯</option>
+                <option value="东方">东方</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="role">职位</label>
+              <select id="role" name="role">
+                <optgroup label="政府">
+                  <option>首相</option><option>副首相</option><option>国防部部长</option><option>国家安全司司长</option><option>国家安全司副司长</option><option>外交部长</option><option>商务部部长</option><option>东方一族代理族长</option>
+                </optgroup>
+                <optgroup label="特调局">
+                  <option>执政委特调局局长</option><option>执政委特调局队长</option><option>执政委特调局队员</option>
+                </optgroup>
+                <optgroup label="政府文官">
+                  <option>内阁秘书长</option><option>首相私人秘书</option><option>副首相私人秘书</option><option>国家安全司副司长私人秘书</option><option>农业部常任秘书</option><option>新闻部常任秘书</option><option>国防部常任秘书</option><option>国防部部长私人秘书</option><option>外交部常任秘书</option><option>财政部常任秘书</option><option>秘书助理（实习秘书助理）</option>
+                </optgroup>
+                <option value="其他职位">其他职位</option>
+              </select>
+              <div id="customRoleWrap" class="role-custom"><input id="customRole" maxlength="20" autocomplete="off" placeholder="请输入自定义职位" /></div>
+            </div>
+            <p class="hint">自定义职位也会套用通用职场事件，并叠加种族特性。</p>
+            <div class="privacy"><span class="privacy-icon">▣</span><span>不会上传姓名或代号，也不需要账号或 API Key。生成记录只保存在你的浏览器本地。</span></div>
+            <button class="primary" type="submit">生成我的年度档案　→</button>
+            <p id="error" class="error" aria-live="polite"></p>
+          </form>
+          <div class="history" id="historySection" hidden>
+            <div class="history-head"><h3>本机最近档案</h3><button class="history-clear" id="clearHistory" type="button">清除</button></div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </aside>
+
+        <section class="panel preview-panel" aria-live="polite">
+          <div id="emptyState" class="preview-empty">
+            <div><div class="empty-mark">⌁</div><h3>等待建立年度档案</h3><p>完成左侧表单后，这里会出现一张 1080 × 1920 的竖版总结卡片。你可以重新生成事件，或将卡片下载为 PNG。</p></div>
+          </div>
+          <div id="resultState" hidden>
+            <div class="result-tools">
+              <div><div class="result-title">档案已生成</div><div class="result-subtitle" id="resultSubtitle">12 条年度事件 · 本地随机抽取</div></div>
+              <div class="tool-row"><button class="small-btn" id="copyBtn" type="button">复制文字版</button><button class="small-btn" id="rerollBtn" type="button">重新生成</button><button class="small-btn" id="downloadBtn" type="button">下载年度卡片</button><button class="small-btn" id="detailDownloadBtn" type="button">下载完整长图</button><button class="small-btn" id="editBtn" type="button">返回修改</button></div>
+            </div>
+            <div class="card-preview" id="cardPreview"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <footer>本页面为虚构世界观网页原型 · 不涉及现实人物、现实机构或真实政治事件</footer>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const raceNotes = {
+      '普赛尔': ['你把复杂局面拆成了几张清晰的图表，连最固执的会议桌都安静了三分钟。', '你发现聪明有时也是一种加班：所有人都认为“你一定有办法”。', '一套看似普通的流程被你优化到令人怀疑此前是否有人认真工作过。', '你的推理让一个困扰部门半年的小问题在午餐前结束了。', '你把一场混乱的讨论整理成了可执行清单，顺便获得了三位同事的依赖。'],
+      '莫尔申': ['你的机械组件在关键时刻发出轻微的提示音，替你保住了一份差点被遗忘的文件。', '身体的疲惫来得比别人早，但机械零件替你多撑过了一个不该加班的晚上。', '你去维修自己的组件，最后却顺手修好了办公室的门禁。', '一颗新换的机械关节让你在走廊里走出了过于有气势的节奏。', '大家都说你的零件很酷，只有你知道它们的保养账单并不酷。'],
+      '法斯特': ['你用最直接的方式搬完了整个会议室，导致会议不得不提前开始。', '你参加了一项临时任务，回来时不仅完成了工作，还带回了三箱不属于你的办公用品。', '你的力气解决了一个技术上很复杂、实际上只是卡住了的问题。', '你被委托保护重要文件，最后发现文件其实只需要放进柜子里。', '当别人还在争论谁去处理时，你已经把事情处理完并回到了座位。'],
+      '德尔斯': ['你的黑影人先一步替你听见了门外的动静，但它对会议内容的评价不适合写进正式记录。', '黑影人建议你保持低调，随后替你把所有人的注意力吸引到了错误的方向。', '你和黑影人进行了长达十分钟的意见交换，旁观者以为你在练习独白。', '黑影人偶尔比你更有职业道德，尤其是在你想把文件推给明天的时候。', '你发现黑影人的影子比你本人更适合出席某些过于漫长的会议。'],
+      '东方': ['一场正式会面从茶开始，也在一盘刚端上来的点心旁边达成了共识。', '你把家族礼数带进了办公室，结果每个人都开始认真思考自己该坐在哪里。', '一位远方亲友的问候被带进了这场工作，最后变成了一顿意外丰盛的饭局。', '你用熟悉的人情往来化开了一个僵硬的局面，但也因此多收到了三份请帖。', '你坚持先把礼节做完整，事情反而比预想中更快地进入了正轨。']
+    };
+
+    const commonEvents = [
+      ['印章失踪的上午', '{name}把一枚公章放在桌角，转身去接了三分钟的电话。回来时，印章不见了，桌上只剩一张写着“我借走了”的纸条，字迹像是隔壁部门的，也像是{name}自己昨晚写给自己的提醒。大家沿着走廊找了半天，最后在茶水间的糖罐里发现它。值班员承认，自己以为那是带糖味的镇纸，顺手压了半天采购单。', '秘书处核对了印章使用登记，确认没有盖过未经授权的文件；印章清洗后重新封存，糖罐则贴上“禁止存放公物”的新标签。'],
+      ['那顿饭的付款人', '年初的一次聚餐，账房把{name}的名字写在了付款栏。真正该付钱的人已经走了，留下{name}面对一桌没吃完的菜和四位突然变得非常安静的同事。{name}摸出钱包时，店老板却指着账单说，最贵的那道菜其实是大家反复加的热水。', '账单重新分摊，{name}只付了热水钱，却被同事们默认成了本月最可靠的饭局联系人。'],
+      ['窗外的喊话', '午后的办公室突然有人隔着窗户喊{name}的名字，声音大到整层楼都听见了。{name}推开窗，发现楼下的人只是想问一把伞是不是落在了门口；可在大家的注视下，{name}只好先发表一段关于“公共物品认领流程”的即兴讲话。', '伞找到了，讲话却被整理成通知，第二天贴在了门口。'],
+      ['一张多出来的请柬', '年中整理来宾名单时，秘书处发现一张没有落款的请柬，收件人写着{name}，地点却是城南一间从未听说过的茶馆。{name}按地址找去，那里正在举办一场邻里棋局，所有人都以为{name}是来担任裁判的。', '棋局没有裁判，只有{name}被留下喝了两杯茶，并带走一盘未分胜负的棋。'],
+      ['会议室的第三盏灯', '晚间会议进行到一半，第三盏灯忽明忽暗。所有人都停了笔，只有{name}起身去看，发现灯罩里卡着一只纸鹤和半张去年的会议通知。纸鹤展开后，背面写着一句：“这次别把结论忘了。”', '会议提前结束，结论被当场写在门上，纸鹤则进入档案作为年度提醒。'],
+      ['传错的语音', '有人把一段本该发给{name}同事的语音传进了公共群。里面先是三十秒的叹气，随后是“算了，还是让{name}来吧”。{name}听完没有回复，直接抱着文件去找发送者，对方看见人影后立刻把手机扣在桌上。', '语音被撤回，发送者请{name}喝了一杯茶，并承诺以后先确认收件人再叹气。'],
+      ['年末合影的空位', '年末合影前，摄影师发现最中间少了一个人。大家互相推让，最后一排的人把{name}往前推了半步，前排的人又把{name}往后拉了半步。快门按下时，{name}正好站在两排之间，手里还举着一杯没喝完的茶。', '照片被评为“构图最有争议的一张”，但{name}意外成为整年最容易被认出来的人。'],
+      ['文件夹里的旧钱', '整理旧文件时，{name}从一本三年前的预算夹里倒出一枚硬币和一张购物清单。清单最后写着“记得报销”，可项目早已结清，唯一还记得这件事的只有{name}和那枚硬币。', '硬币被留下当作书签，购物清单贴进了档案，报销申请终于正式作废。'],
+      ['临时的主持人', '原定主持人迟到，会议室里所有人同时看向{name}。{name}清了清嗓子，说第一项议程是“先确认今天到底开什么会”，结果这一问让三位来宾发现自己走错了房间。', '会议换到正确房间继续，{name}获得了一枚写着“临时主持”的纸牌。'],
+      ['门口那双鞋', '一双沾着泥的鞋整整齐齐摆在办公室门口，没人承认是谁的。{name}查了签到表，又问了三个人，最后发现鞋的主人一直坐在屋里，只是为了不把泥带进来，光脚穿着袜子开了一上午会。', '地面保住了，鞋主人得到一双备用拖鞋，{name}得到一项“鞋类失物登记”的新工作。'],
+      ['请示写在餐巾纸上', '{name}午休时随手在餐巾纸上写了三行意见，旁边的人以为那是正式批示，立刻拍照发给了五个部门。下午，五个部门带着不同版本的执行方案来敲门，餐巾纸已经被油渍浸得只剩下半句话。', '方案全部暂停，{name}以后在餐桌上写字前会先把纸翻过来确认有没有抬头。'],
+      ['找不到的七分钟', '日程表上有一段七分钟的空白，{name}决定用来安静坐着。第四分钟，门被敲响；第五分钟，有人送来两份文件；第七分钟，连门外的人都知道{name}“现在刚好有空”。', '七分钟被正式命名为“可被占用时间”，{name}从此把午饭写进日程并加粗。'],
+      ['一封寄错的表扬信', '一封表扬信寄到{name}桌上，内容夸奖了一个从未做过的项目。{name}查了两层档案，找到真正的收信人，对方赶来时满脸不好意思，还带来了一袋当地糖果，说至少让{name}先替他收下这份误会。', '表扬信送回本人，糖果留下，办公室里多了一个“先看名字再鼓掌”的规矩。'],
+      ['打印机吐出的秘密', '打印机连续吐出十七张空白纸，最后一张却印着一句：“别按第三个按钮。”{name}盯着按钮看了很久，旁边的人越看越想按。最终{name}按下第三个按钮，打印机安静了，天花板上的警示灯却亮了。', '维修员发现那只是测试程序，{name}获得了十七张空白纸和一次不该有的冒险。'],
+      ['借来的伞没有回来', '一场雨后，{name}把伞借给同事，第二天收到一把外形完全一样、却多了三根彩带的伞。双方对照伞柄刻字，发现原伞已经在三个人手里绕了一圈，彩带是某位热心路人为了方便辨认绑上的。', '伞最终回到{name}手里，彩带被保留，办公室从此开始给所有借出物品做标记。'],
+      ['大家都说你知道', '一个小问题在走廊里传了三圈，最后所有人都说{name}一定知道答案。{name}其实不知道，于是先追问了五个细节：问题发生在哪里、谁最后经手、何时开始、缺了什么、有没有记录。问到第五个时，大家发现原问题不是“怎么解决”，而是“谁还没有提交记录”。', '事情解决了，没人追究{name}一开始是否真的知道，只有{name}自己记住了这五个问题。']
+    ];
+
+    const roleEvents = {
+      government: [
+        ['咖啡机的供水误会', '首相府的自动咖啡机一个月坏了十几次。维修员换过加热管、阀门和控制板，甚至怀疑有人每天往里面塞硬币。直到维修员调出监控，发现{name}每天清晨都拿着空水壶，对着咖啡机的出水口接满一壶水。{name}解释，咖啡机既然能出热水，应该也能当自来水饮水机用。', '咖啡机被重新标注“只能接杯子，不能接水壶”，维修费用从{name}的部门经费中扣除；{name}改去走廊饮水机旁排队，排了三天仍然坚持咖啡机的水比较快。'],
+        ['三份相同的批示', '{name}早上写完一份批示，中午发现桌上多了两份一模一样的版本，连最后一个标点都相同。秘书处查了文件复制登记，发现三个人都以为前一份是草稿，于是各自重新抄了一遍。', '三份批示先全部作废，秘书处核对起草人和发文编号后补发正式版本；两份重复件被打孔并存入文控培训档案。'],
+        ['走廊里的半句话', '{name}在走廊里只说了半句“如果明天还下雨……”，身后的人已经开始讨论防汛、出行和备用会议地点。{name}赶紧解释自己只是想问午餐要不要改成热汤，讨论却已经列出了四种预案。', '热汤被列入午餐建议，防汛预案也被保留下来，理由是“反正已经写了”。'],
+        ['礼宾席位的争夺', '一场会面临时多来两位客人，礼宾组拿着尺子在门口重新量座位。{name}让大家先按到场顺序坐下，结果最有身份的人被安排在一盆植物旁边，植物还挡住了他的半边脸。', '座位重新调整，植物被升格为“临时隔断”，{name}被要求下次提前确认来宾数量。'],
+        ['预算里的小小洞', '{name}发现预算表里有一笔数额不大的未说明支出，备注只有“给大家一个惊喜”。查到最后，原来办公室用这笔公款买了一只会在整点报时的鸟。鸟叫得比钟准，但每次报时都会把正在发言的人吓得停顿。', '鸟被移到走廊，支出补办说明并记入办公用品；整层楼仍然用鸟叫判断会议是否超时。'],
+        ['公文最后一页', '所有人都看完了公文前面的关键内容，只有{name}翻到最后一页，发现签名栏后面还写着一句“签完请把笔放回原处”。{name}签完名，真的把笔放回原处，结果笔下压着另一份更急的文件。', '更急的文件顺利转办，签字笔被贴上编号，最后一页也从此有人负责检查。'],
+        ['公开会的意外提问', '公开会进行得很顺利，直到一位小孩举手问{name}：“为什么大人的文件都要绕这么远？”现场安静了三秒。{name}没有讲复杂的流程，直接拿出一张纸画出最短路线，旁边的记录员默默多写了一页。', '流程图被采用为改进草案，小孩得到一块点心，记录员得到加班补贴。'],
+        ['反复确认的安排', '{name}收到同一件事的六次确认，每一封都问“是否仍按原计划”。第七次来信时，{name}把六封信排成一列，回了一句：“原计划没有动，只有确认变多了。”', '确认流程被缩成一次，原计划继续执行，负责发信的人改为每天确认自己的茶有没有喝完。'],
+        ['议程之外的掌声', '{name}刚准备宣布会议结束，角落里突然响起掌声。大家以为这是对决定的支持，后来才发现掌声来自一位拍死桌上飞虫的来宾。{name}顺势说完结束语，所有人只好把这当成一次成功的礼仪配合。', '会议体面结束，飞虫没有进入记录，掌声被标注为“来源不明但效果良好”。'],
+        ['代号写错一笔', '一份行动代号只写错了一个字，文件被送到了另一个部门。{name}发现时，那边已经把这项并不存在的行动当成正式来访，准备好茶水、座位和三页欢迎词。', '文件追回，欢迎词没有浪费，改成了新部门的年度致辞。']
+      ],
+      specialDirector: [
+        ['局长的普通巡查', '{name}去检查一间平时没人注意的储物室，门一推开，里面的工作人员立刻站成两排，以为这是突击检查。{name}问他们为什么站着，最前面的人回答：“因为坐下会显得我们没准备好。”原来他们正在清点椅子，不敢提前坐坏一把少登记的备用椅。', '储物室通过检查，站成两排的人被允许坐下，并把椅子登记为重要装备。'],
+        ['报告里的空白页', '{name}收到一份厚厚的行动报告，翻到最后才发现中间夹着一张完全空白的纸。所有人都说那是打印故障，只有一名队员小声说：“那页本来要写我犯的错。”他解释，自己把那页夹进去，是想提醒自己补写，后来一直没敢动笔。', '空白页被保留为“尚待补充”，队员补写了错误，报告反而比原来更短。'],
+        ['门禁只认得副手', '门禁系统突然拒绝识别{name}，却对{name}身后的副手亮起绿灯。副手试着解释{name}就是局长，门禁发出提示：“请找一位更像局长的人。”', '门禁调取权限日志后确认是身份权限误录，系统重新录入{name}的身份；副手从此不能站在{name}前面刷门。'],
+        ['行动代号先吃饭', '一份紧急计划列了十一项步骤，最后一项写着“视情况休息”。{name}把它改成第一项，队员们第一次在任务开始前安静吃完一碗面，吃到一半才发现目标的线索就在面馆墙上的旧公告里。', '线索被带回局里，计划书的第一行从此固定为“先确认人是否吃过饭”。'],
+        ['旧案卷里的新批注', '{name}翻旧案卷时发现一条批注，字迹和自己很像，内容是“这里以后会出问题”。{name}问遍当年的记录员，最后确认那是自己多年前写下却忘了的提醒。', '旧案卷被重新编号，批注旁边添上了新的字：“确实出了问题。”'],
+        ['局长的麦克风没关', '闭门会议结束后，{name}以为麦克风已经关了，顺口说了一句“谁把点心藏起来了”。这句话被送进了整栋楼的广播系统，安静的走廊立刻响起一阵脚步声。', '点心被送回会议室，广播故障被修好，{name}的下一次发言前会亲自检查红灯。']
+      ],
+      specialField: [
+        ['雨夜封锁线', '雨下到警戒灯都像被水泡开。{name}沿着旧城区的墙根检查脚印，发现一串暗红痕迹在排水口前突然断掉，旁边却多了一枚刚从护具上崩下来的扣件。队员以为目标已经转向，{name}蹲下摸了摸湿泥，指出墙后传来极轻的刮擦声。', '墙后找到一只被污染物包住的迭代核心，目标沿暗渠逃走；现场完成封锁，扣件被送去做比对。'],
+        ['迭代者借来的脸', '检查点前的人群排得很慢，一个抱着纸袋的路人却每次都能在队伍要移动时往前一步。{name}看见对方的笑容始终没有变化，便让队员把纸袋放下。纸袋落地，里面没有食物，只有一张正在缓慢复制五官的薄膜。队员这才确认，抱纸袋的人不是普通路人，而是借着人群靠近检查点的迭代者。', '迭代者被拘束并移交收容组；检查点暂停十分钟，那张复制到一半的薄膜被封存，成为本月最难看的证物。'],
+        ['收容箱里的第二声', '转运车驶过石桥时，收容箱里传来第一声敲击。队员以为是固定架松了，第二声响起后，箱盖缝里渗出一线暗红液体。{name}没有等第三声，直接让车辆靠墙停下，亲手压住了锁扣。', '箱体被重新封死，里面的污染样本送入冷却室。车门内侧留下三道抓痕，维修员看完记录后拒绝当晚继续加班。'],
+        ['三分钟的巷战', '目标在狭窄巷道里撞翻一辆空车，碎裂的护具和血迹铺在墙脚。{name}没有追着它冲，而是让队员先封住两个出口，自己用一块反光金属片观察拐角。目标刚探头，拘束索已经从另一侧收紧。', '目标被带回收容区，巷道恢复通行；反光金属片被队员称为“最便宜的战术设备”。'],
+        ['残响还在动', '现场只剩一具裂开的迭代外壳，金属关节隔几秒抽动一下，像有人在里面敲门。{name}沿着血迹追到废仓库，发现所谓的残骸只是诱饵，真正的核心藏在一堆旧钟表中，正在尝试重新组装自己。', '核心被切断供能，外壳和旧钟表全部封存；检验员确认少掉的钟表只是被核心拖进了废料箱，没人愿意负责把它拿出来。'],
+        ['最后信号在楼顶', '定位器发出断断续续的求救声，最后一个坐标却落在一栋空楼的楼顶。{name}爬上去时只看见一只开着的鞋，鞋底沾着血，旁边的水箱后传来轻微的喘息。队伍先封锁现场、隔离污染源，再把藏在水箱后的人员带离楼顶。', '感染者被送往隔离处置，定位器交回检验室；楼顶的风扇被封条贴住，整整一个月没人敢碰。'],
+        ['旧医院的手术灯', '废弃医院的手术灯还亮着，灯下却没有人，只有一排被拖动过的担架。{name}沿着墙上的血痕找到手术室后门，门缝里传来迭代核心过热的嗡鸣。门被推开时，目标正在把自己的外壳重新缝回去。', '手术灯下的信号源确认是中继节点，收容组先拘束目标，再拆除节点；现场断电后只剩收容组的靴印。'],
+        ['反跟踪的第三条路', '感染者故意留下三条路线，两条有脚印，一条干净得像从没人走过。队员准备追有脚印的路，{name}却指着那条干净的路说：“太干净了。”排水沟盖被掀开后，里面传出一声压低的咳嗽。', '目标从排水沟转移时被截住；三条路线被画进训练教材，标题是“最干净的路最脏”。'],
+        ['隔离门后的一盏灯', '警报响起时，隔离门只关了一半。门后有东西拖着脚走，灯光把它的影子拉得比走廊还长。{name}先让新人退后，再用声音确认目标的位置，等迭代者撞门的瞬间，侧面的收容网已经张开。', '迭代者被重新压回收容区，隔离门更换了三道锁；新人在报告里把“先退后”写了五遍。'],
+        ['被撕碎的记录', '行动结束后，唯一的纸质记录被撕得满地都是。{name}没有先捡纸，而是沿着碎片上的血点和鞋印看向仓库后门，发现目标在逃跑时还顺手藏了一枚中继芯。', '第二处潜伏点被查获，纸片拼回后缺了右上角；那一角后来被当作行动纪念品贴在档案盒上。'],
+        ['红灯下的守夜', '封锁区整夜只亮着红灯，地上的血迹被照得像一条不会干的线。{name}每隔一小时检查一次收容箱，第五次时听见里面有人用指甲轻轻划过金属。{name}没有打开，只把记录时间往后写了一格。', '核心停止响应，样本完成转运；守夜记录多了一行字：“它知道外面有人。”'],
+        ['追捕结束在面摊前', '目标翻过围墙后一路冲进旧街，队员追了两条巷子，最后在一个面摊前看见它停下。摊主指着锅边说：“它问有没有不辣的。”{name}赶到时，目标已经被热气呛得睁不开眼，拘束带正好套上。', '目标被带走，面摊照常营业；摊主坚持不收行动组的钱，因为“你们把桌子挡住了，但也帮我抓到了逃单的客人”。'],
+        ['黑影里的感染信号', '德尔斯队员的黑影先发现墙上的影子少了一块。{name}让灯光一盏盏熄灭，最后一盏灯灭下时，藏在墙缝里的感染信号突然变得清晰。黑影人伸手指向地面，队员在那里找到一枚还在发热的迭代核。', '信号源被封存，潜伏点完成清理；负责记录的队员承认，黑影人比仪器早发现了四分钟。'],
+        ['冷却管里的血迹', '实验区警报响起时，冷却管外壁出现一串细小血点。{name}顺着血点找到被拆开的检修口，里面藏着一只正在改变形状的迭代体。它试图从管道逃走，最后被热蒸汽逼回网中。', '迭代体完成收容，检修口加装双重锁；维修组要求以后不要把血迹擦掉再叫他们。'],
+        ['会模仿口令的目标', '目标在门外连续说对了三次口令，声音却每次都比上次慢半拍。{name}没有开门，而是让门内的人故意说错一个字。门外立刻重复了错误口令，所有人同时扣紧了武器。', '伪装被识破，目标被拘束并移交收容组；安全组追查口令泄露来源，新的口令改为动态生成，并增加一次身份扫描。'],
+        ['收容车开错方向', '行动组押送目标回局时，司机发现路牌被人换过，车开进了一条没有出口的旧巷。目标在车厢里开始撞击隔板，{name}让所有人不要追着声音移动，而是先看车底留下的血迹。血迹通向巷口唯一一扇没上锁的门。', '车辆先封锁车厢并确认目标仍被拘束，再由支援车引出旧巷；换牌者留下的痕迹交给后勤调查，目标抱怨这次追捕“路线太绕”，没人理它。']
+      ],
+      clerk: [
+        ['秘书处的完美排序', '{name}把文件按日期、轻重和颜色排成三列，刚退后一步欣赏成果，所有同事就开始把自己的文件放到最显眼的位置。不到五分钟，三列变成六列，颜色已经无法说明任何事情。', '排序表被贴到墙上，大家被要求只能从左往右放文件；{name}保住了原来的三列。'],
+        ['日程表的七分钟', '{name}在两场会之间找出七分钟空档，刚坐下打开饭盒，门外就有人说“只占用一下”。这一“下”包括一份文件、两个问题和一次临时电话，饭盒里的热气最后只剩下礼貌。', '七分钟被改名为“不可预约时间”，{name}的饭盒得到正式保护。'],
+        ['重复盖章的公文', '一份公文盖了四枚同样的章，第四枚还盖在了标题上。{name}找来三位盖章人，他们都说自己只是确认前一枚确实存在，最后连纸张都快被印章压出凹痕。', '多余印章被登记为样本，公文重新打印，盖章台旁边添了一张“看见章就先停手”的纸。'],
+        ['秘书处的失物招领', '失物箱里有一只手套、一把钥匙、半块点心和一枚写着“重要”的纽扣。{name}逐一贴公告，下午来认领的人却都只认得点心，没人承认那枚纽扣属于自己。', '手套和钥匙回到主人手里，点心被销毁，纽扣进入“来源不明但确实重要”档案。'],
+        ['会议邀请的双胞胎', '{name}收到两封内容相同、时间相同、地点不同的会议邀请。{name}分别派人去看，发现两边都已经坐满了人，而且两边的人都带着同一份议程。', '两场会议合并成一次，议程删掉一半，剩下的人终于发现自己原来可以直接互相说话。'],
+        ['常任秘书的午餐请求', '部门负责人在午餐前递来一张纸，请{name}安排“一个不太正式但也不能太随便的午餐”。{name}问了六个问题，最后端上来的只是热汤和馒头，负责人却说这正是他想要的。', '午餐圆满结束，六个问题被保存下来，作为下次接待的标准问卷。'],
+        ['最后一支笔', '办公室里所有笔突然都不见了，只剩{name}手里那一支。半天里，先后有七个人来借，归还时每个人都说“我只是拿去签一下”，笔帽却越来越松。', '笔被贴上红线，借用登记表启用；{name}获得一支只在抽屉里使用的备用笔。'],
+        ['文件袋里的饼干', '{name}打开一只标着“待批”的文件袋，里面没有文件，只有两块饼干和一张字条：“看完先吃。”没人知道是谁放的，但当天所有送来的材料都多了一页内容摘要。', '饼干被分给值班人员，字条贴在墙上，文件摘要制度从临时玩笑变成了正式做法。'],
+        ['新闻稿的最后一句', '新闻稿已经排版完成，只差最后一句。三个人各写了一版，合起来像一场道歉、一次庆典和一份天气预报。{name}把三版都删掉，改成一句很朴素的话，所有人反而安静了。', '新闻稿按时发出，最后一句被列为范例，三位作者各自保存了被删掉的版本。']
+      ],
+      grocery: [
+        ['会自己换位置的货架', '{name}早上把盐、糖和豆子排好，午后却发现三种货物互相换了位置。客人们坚持说是{name}记错了，直到一个孩子从货架后面拖出一根缠着绳子的长棍，原来邻居家的猫一直用它练习“整理”。', '货架重新固定，猫得到一小碟水，{name}给三种货物都挂上了更大的字牌。'],
+        ['机械零件的甜味', '一位莫尔申客人来买糖，回家后又匆匆回来，说糖袋里有金属声。{name}拆开袋子，发现他把糖装进了机械臂的冷却槽，整条街都闻到了焦糖味。', '机械臂完成清洗，糖被列入损耗，{name}贴出告示：“糖不负责润滑任何零件。”'],
+        ['黑影人来买夜宵', '德尔斯客人的黑影先一步溜进店里，用一串影子指向货架。{name}把商品递过去，才发现真正付钱的人还站在门外，黑影已经把找零藏进了墙角。', '找零被找回，黑影人得到一块小点心，店里新增“影子不得单独赊账”的规定。'],
+        ['普赛尔式购物清单', '普赛尔客人递来一张精确到小数点的购物清单，连“心情不好时多买一包糖”都写进备注。{name}照单备齐，最后一项却是“请店主推荐一个不会让人后悔的选择”。', '推荐成功，客人买走一包普通饼干，第二天回来承认自己确实没有后悔。'],
+        ['从货架后面传来的会议', '三位邻居在调味品货架后面开会，争论谁应该给街区的猫喂饭。{name}本想把他们请出去，却发现他们已经用商品标签写好了值班表，顺便买单了缺席者那份零食。', '猫的值班表正式启用，货架后的会议被允许保留，但必须先买东西。'],
+        ['找零找出一段友情', '{name}把一枚硬币找错了，客人第二天专程回来纠正。两人对着账本争了半小时，最后发现那枚硬币是客人小时候送给{name}的纪念品，早就不该出现在零钱盒里。', '硬币回到旧主人手中，客人带来一枚新的，要求{name}这次好好保管。'],
+        ['暴雨天的临时避难所', '暴雨把整条街浇得像一口倒扣的锅，十几个路人挤进店里，雨伞、货架和刚擦过的地面全乱了。{name}打开仓库让大家坐下，顺手把热水按人头分好，最后连最挑剔的客人都帮忙把积水扫了出去。', '杂货店获得“雨天可以躲一会儿”的口碑，{name}的拖把成为本月销量第一的商品。'],
+        ['店门口的年度评选', '邻居们偷偷给店里办了一个年度评选，奖项叫“最能在最后一刻找到东西的店”。{name}刚准备说两句谦虚的话，就发现奖杯是用三罐饼干和一卷胶带拼的，而且胶带还是店里的。', '奖杯被放在收银台旁，胶带记入纪念支出，邻居们明年决定改用不影响库存的材料。'],
+        ['客人要买一段安静', '一个客人进门后没有看货架，只问{name}有没有“能让人安静十分钟的东西”。{name}递给他一包普通茶叶，又把门口的铃铛暂时摘下。十分钟后，客人回来买走了整盒茶，还替{name}把铃铛装了回去。', '茶叶卖完一盒，铃铛恢复工作，{name}在门上贴了“安静也要排队”的纸条。'],
+        ['账本里多出的名字', '{name}在账本末尾发现一个从未见过的名字，每个月固定买一根绳子、一块肥皂和一包盐。邻居们都说不认识此人，直到一个戴斗笠的人在闭店前推门进来，先把欠款补齐，再问今天有没有新鲜传闻。原来他一直趁人少时来买东西，只是每次都把帽檐压得太低，店里没人看清他的脸。', '欠款结清，神秘客人留下一个新名字，账本最后一页从此专门记录不愿在白天出现的熟客。'],
+        ['卡进杂货店墙里', '一阵不知从哪里来的冲力把{name}撞进杂货店侧墙，半个人卡在砖墙和货架之间。外面的人先问{name}还能不能拿到墙边那包盐，随后才开始找木匠；{name}只好一边指挥救援，一边给围观者算这包盐到底该不该收钱。', '木匠终于把{name}从墙里解救出来，墙面留下一个人形凹槽；杂货店把它保留为展示窗，并在旁边标价出售盐。'],
+        ['墙边的临时收银台', '墙被修好后的第一天，墙角仍有一道缝，刚好能递出零钱。熟客们觉得这样结账很方便，纷纷把购物袋往缝里塞，直到{name}发现自己一天收了三次同一位客人的钱。', '墙缝被封上，临时收银台停止营业；那位客人得到一张退款券和一段不许再钻墙的劝告。']
+      ],
+      judge: [
+        ['被鸡打断的宣判', '庭审即将结束时，证物管理员的鸡从门缝闯进来，叼走关键文件的封套。{name}不得不暂停宣判，书记员追鸡，旁听者追书记员，最后在长椅下找回了封套。', '封套完好无损，书记员重新登记证物交接；鸡被送回后院，法庭新增规定，证物管理员不得把家禽带到证物室门边。'],
+        ['证人太诚实', '证人准备充分，回答第三个问题时却承认前两次陈述写在同一张购物清单背面。{name}花了一个下午确认哪一面才是证词，旁听席则认真研究清单上的折扣。', '法庭核对了原始陈述，并让证人重新确认证词；购物清单内容不再作为证据，证人承诺下次使用专门的证词用纸。'],
+        ['法槌滚进旁听席', '{name}敲下法槌，法槌头突然脱落，沿着地面滚过三排座位。一位老人把它捡起来，双手递回时问：“还要不要再来一次？”全场没人敢笑，直到书记员把脸埋进文件里。', '法槌修好，书记员补记器具损坏并重新检查证物区；老人被请到第一排旁听，记录里写下“法槌发生短暂位移”。'],
+        ['书记员的新职位', '书记员把判决书排得极其工整，唯一的问题是把{name}的正式头衔排成了一个从未存在的新职位。那一页被多个部门传阅，第二天已经有人来问这个职位是否招聘。', '表格更正，新职位没有成立，但{name}收到了三封自荐信。'],
+        ['案卷送错法庭', '一份案卷被送错楼层，临时更换的门牌让送卷员、书记员和旁听者一起走进隔壁的年度象棋赛。案卷已经被摆成开局阵势，直到法警核对交接单才发现送错。', '案卷送回正确法庭，象棋赛继续；一名棋手坚持把那份案卷视为对手的第一步。'],
+        ['沉默的陪审团', '陪审团沉默得过分整齐，{name}询问后才发现他们都在努力不笑。原来书记员把严肃的法律术语打成了点心名称，整场庭审多了一个不能写进记录的笑点。', '术语修正，点心名称被删掉，陪审团获准在休庭时笑完。'],
+        ['判决书里的便签', '{name}在判决书最后一页发现一张便签，上面只有一句“下班后记得买面包”。没人承认是谁写的，但整间办公室都默认这是本年度最具约束力的指示。', '面包买回来了，书记员确认便签只是私人提醒，不影响判决书正文效力；便签被夹进办公室趣闻档案，下一张改成了“别忘了带钱”。'],
+        ['猫的邻里纠纷', '两位邻居因为一只半夜敲门的猫争执不下。{name}按常规程序询问，最后发现猫对两家都收过“门卫费”，只好让它本人作为关键证人出庭。猫全程坐在证物台上，尾巴一次也没停。', '监控和两位邻居的证词确认猫确实在两家门口巡夜；猫没有作为正式证人，只被写进调解记录。双方同意把门卫费改成猫粮，各自负责一周。'],
+        ['临时翻译把人说成菜', '翻译设备突然失灵，{name}请旁听席一位会两种方言的人帮忙。对方把法律术语翻译得过于生动，双方终于听懂重点，却都觉得自己被比喻成了蔬菜。', '翻译设备修好，临时翻译获得感谢，蔬菜比喻被禁止写入正式记录。'],
+        ['五分钟的休庭', '{name}宣布休庭五分钟，五分钟后当事人、律师和书记员都带着茶点回来。大家一边吃，一边把各自的新意见交给书记员，争议没有消失，但法庭拥有了全年最有效率的一次集体补充能量。', '休庭延长三分钟，新的意见全部登记，茶点被列入合理消耗。']
+      ]
+    };
+
+    const universalRareEvents = [
+      ['卡进杂货店墙里', '一阵不知从哪里来的冲力把{name}撞进杂货店侧墙，半个人卡在砖墙和货架之间。外面的人先问你还能不能拿到墙边那包盐，随后才开始找木匠；你只好一边指挥救援，一边给围观者解释这不是店铺新装的展示窗。', '木匠终于把你从墙里解救出来；杂货店老板把这段经历写进了店铺传说，而你得到了一张“墙体附近请减速”的临时通行证。']
+    ];
+
+    const roleOverrides = {
+      '副首相': [
+        ['宴会上的卢米耶大使', '在宴会上，喝得半醉的卢米耶大使把{name}拉到一旁，神秘兮兮地问：“你知道你前任最致命的弱点是什么吗？”{name}摇了摇头。大使拍了拍自己的头，又拍了拍胸口，郑重宣布：“这里还行，这里也还行，但是——这里不行！”随后，他未经{name}同意拍了拍{name}的身体，行为已经越过礼节界限。{name}立刻起身抗议，并离开了宴会现场。', '宴会短暂中断，{name}当场提出抗议，外交部门向卢米耶使馆发出正式交涉；大使被带离现场并公开道歉，后续宴会由专人陪同。']
+      ],
+      '执政委特调局局长': [
+        ['局长被误认成感染者', '你亲自去隔离区检查一处异常信号时，身上沾到了一层会反光的污染凝胶。该凝胶会触发感染警报，扫描完成前，队员无法确认你仍是未感染人员，于是几名队员先把你按倒在地，连身份识别器也按进了泥里；你一边挣扎，一边听见有人大喊“不要让它靠近局长”。', '扫描确认你未受感染后，队员因跳过身份核验接受复训和处分；你保留了他们及时控制污染风险的训练记录，但要求把“隔离、扫描、核验身份”列为下一年度第一条行动守则。']
+      ]
+    };
+
+    const psychologicalTestEvent = {
+      title: '特调局年度心理测试',
+      copy: '特调局要求所有参与追捕任务的人员参加年度心理安全评估。测试员先问你在追捕任务中最常见的第一反应，你回答得过于熟练，像是已经把那套流程练成了本能。随后，他问你下班后是否还会想起任务现场。你没有回答，测试员也没有催促，房间里安静了几秒。墙边的通讯器突然接收到一段旧录音，里面传来队员的声音：“别让它进来！”你立刻认出那是几个月前的一次收容任务。测试员低头在表格上写了几行字，没有再追问。',
+      isPsych: true
+    };
+
+    const resultPools = {
+      government: ['事情最终被写进会议纪要，负责解释的人变成了你。', '问题暂时解决，代价是多出一份需要你亲自签字的补充文件。', '大家一致认为这是一次成功的协调，只有你知道它差点变成另一场会议。', '事件平安收尾，但你的名字从此和这件事一起出现在了部门传闻里。'],
+      specialDirector: ['行动被重新编入年度档案，所有人都同意下次先确认任务到底有多紧急。', '现场恢复秩序，值班员按规定补写了异常记录；报告在审核桌上多停留了整整一周。', '你保住了部门的体面，却没能保住那份被反复修改的行动计划。'],
+      specialField: ['目标被成功控制，并移交给负责隔离、封存和后续检查的收容组；现场完成消杀与封锁。', '迭代中继节点被拆除，目标停止活动；追捕记录和污染样本一并送入检验室。', '警戒线直到天亮才解除；你们带回了目标，也带回了一份更长的风险清单。', '行动完成，但护具、手套和本月的安保预算都需要更换。'],
+      clerk: ['文件最终按时送达，代价是你对每一枚印章的位置都产生了条件反射。', '流程顺利完成，相关人员一致决定以后提前一天把材料交给你。', '这次没有出现重大差错；唯一留下的是一张需要长期保存的便签。'],
+      custom: ['事情顺利收尾，你的职责范围因此被默认扩大了一点。', '大家记住了你的处理方式，并在下一次类似事件发生时第一时间找你。', '问题解决了，但制度里仍然没有一行能准确描述你做了什么。'],
+      grocery: ['店门重新开张，损失被记进账本；从第二天起，邻居们反而更愿意来你店里买东西。', '你把事情写进了店铺规则，顺便获得一位老客人的长期帮忙。', '问题解决后，货架恢复原位，但那件事成为街区流传最久的购物故事。', '你没有赚到额外的钱，却让整条街都记住了这家店。'],
+      judge: ['庭审最终恢复秩序，相关文件被重新封存；书记员把这一天标成了“非标准流程案例”。', '判决按时完成，法庭全体人员获得了一次额外茶歇。', '程序被重新核对，错误没有造成严重后果，但你的办公室多了一本厚厚的复盘册。', '案件得到妥善处理，唯一没有被写进正式记录的，是旁听席上的笑声。']
+    };
+
+    const genericResults = [
+      '事情在最后关头被稳妥收尾，只有当事人知道中间差点多出一场会议。',
+      '记录被补进档案，现场留下的唯一痕迹是一张找不到主人的便签。',
+      '问题得到解决，围观者散去后，相关人员决定暂时不要再提起这件事。',
+      '安排最终照常推进，但所有人都比原计划更早记住了你的名字。',
+      '这件事没有造成长期影响，却成为年末聚餐时最容易被重新讲起的故事。',
+      '你保住了流程的体面，代价是亲自解释了三遍事情到底是怎么开始的。',
+      '临时方案被正式采用，原方案则被安静地放进了“以后再研究”文件夹。',
+      '相关人员各自带走一项新的提醒，唯独那件引发混乱的物品再也没有出现。',
+      '大家同意把它视为一次经验，至于经验具体是什么，年末仍然没有统一答案。',
+      '现场恢复正常，附近的人却从此在看见你时先问一句“今天还顺利吗”。',
+      '事情结束得比预想体面，唯一不体面的部分被你亲自写进了私人备忘录。',
+      '所有手续顺利完成，负责盖章的人因此获得了一段短暂而珍贵的清静。',
+      '这个插曲被归入轻微意外，后来却在不同部门之间长出了三种完全不同的版本。',
+      '你把最后一个漏洞补上，换来了一项新规和一份没有署名的感谢信。',
+      '事情没有留下严重后果，只留下了一条大家都不愿意在会议上解释的笑话。',
+      '当事人达成共识，围观者各自带着不同版本的故事回到了自己的岗位。',
+      '一切重新回到轨道，唯一偏离轨道的是你当天原本安排好的午饭时间。',
+      '事件被标记为已处理，后续复盘则因为所有人都想发言而持续到了傍晚。',
+      '你获得了问题的解决方案，也获得了下次遇到类似问题时第一个被叫到的资格。',
+      '档案最终归档，负责归档的人在备注栏里写下了一个非常谨慎的感叹号。'
+    ];
+
+    const roleGroup = (role) => {
+      if (role === '其他职位') return 'custom';
+      if (role.includes('杂货店老板') || role.includes('杂货店店主') || role.includes('杂货店')) return 'grocery';
+      if (role.includes('大法官')) return 'judge';
+      if (role.includes('杂货店老板') || role.includes('杂货店店主') || role.includes('杂货店')) return 'grocery';
+      if (role.includes('大法官')) return 'judge';
+      if (role === '执政委特调局局长') return 'specialDirector';
+      if (['执政委特调局队长','执政委特调局队员'].includes(role)) return 'specialField';
+      if (['内阁秘书长','首相私人秘书','副首相私人秘书','国家安全司副司长私人秘书','农业部常任秘书','新闻部常任秘书','国防部常任秘书','国防部部长私人秘书','外交部常任秘书','财政部常任秘书','秘书助理（实习秘书助理）'].includes(role)) return 'clerk';
+      return 'government';
+    };
+
+    const raceTitles = {
+      '普赛尔': ['把混乱写成注释的人', '年度最强大脑（本人否认）', '流程优化的隐形冠军'],
+      '莫尔申': ['机械组件保养优秀奖', '用零件续命的专业人士', '全办公室最会响的人'],
+      '法斯特': ['说走就走的行动派', '会议室搬运冠军', '解决问题速度过快的人'],
+      '德尔斯': ['黑影人年度最佳搭档', '最会和自己开会的人', '走廊里的双重身影'],
+      '东方': ['把饭局开成协商会的人', '礼数周全的年度代表', '茶桌上的战略家']
+    };
+    const roleTitles = {
+      government: ['把危机变成议程的人', '最会让流程继续的人', '会议桌上的定海神针'],
+      specialDirector: ['报告写得最像故事的人', '临时任务的幸存者', '低调但不太低调的行动者'],
+      specialField: ['感染区的追踪者', '迭代者收容记录保持者', '警戒线之外的最后一步'],
+      clerk: ['把混乱排成队的人', '日程表的守护者', '文件不会自己走丢的人'],
+      custom: ['职位尚未定义但已被依赖的人', '临时专家年度认证', '职责边界的探索者'],
+      grocery: ['全街区都认识的店主', '能在货架缝里解决问题的人', '年度找零与传闻管理者'],
+      judge: ['法庭秩序的临时修复者', '判决书之外的裁定者', '让鸡也遵守程序的人']
+    };
+
+    const $ = (s) => document.querySelector(s);
+    const form = $('#generatorForm');
+    const roleSelect = $('#role');
+    const customRoleWrap = $('#customRoleWrap');
+    const customRoleInput = $('#customRole');
+    const error = $('#error');
+    const emptyState = $('#emptyState');
+    const resultState = $('#resultState');
+    const cardPreview = $('#cardPreview');
+    const toast = $('#toast');
+    let current = null;
+
+    function escapeHTML(value) { return String(value).replace(/[&<>'"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function sampleUnique(arr, count) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+      return copy.slice(0, count);
+    }
+    // 事件库里的句子保持自然叙事；只补一小段现场细节，避免每条都套同一个开头。
+    const storyDetailPools = {
+      common: [
+        '{name}刚把最尴尬的部分咽回去，门外送茶的人又探头问了一句：“还需要再来一壶吗？”',
+        '最先传开的不是结论，而是{name}当时那副想解释、最后决定算了的表情。',
+        '当晚的群聊里有人把这件事画成了流程图，箭头绕了一圈，最后还是指回{name}的座位。',
+        '三天后仍有人拿它当暗号；见到{name}，就会很轻地敲两下桌面。'
+      ],
+      government: [
+        '{name}抬头时，走廊里的脚步声同时慢了半拍，仿佛每个人都在等下一句批示。',
+        '秘书处把这段经过写进会议纪要，括号里还谨慎注明：“现场一度出现笑声。”',
+        '事情传到楼下时已经多了三个版本，唯一没变的是{name}手边那杯彻底凉掉的茶。',
+        '原本只需一句话的收尾，最后变成了四个人轮流点头，以及一页新的附录。'
+      ],
+      specialDirector: [
+        '{name}盯着那张任务单看了三秒，最后把“马上”两个字圈起来，要求以后注明究竟是现在还是午饭后。',
+        '现场的人都在等一句更像指挥的话，{name}却先问：“谁把我的备用笔拿走了？”紧张感因此短暂地塌了一角。',
+        '这件事本来只够写半页报告，等所有人开始补充“当时我其实早就发现了”之后，页数迅速翻倍。',
+        '收队时，门口的值班员递来一张便签，上面只有四个字：下次先吃饭。'
+      ],
+      specialField: [
+        '{name}贴着湿冷的墙面听了几秒，远处才传来金属刮过地面的声音；那声音停下时，所有人同时抬起了武器。',
+        '警戒灯把积水照成一片暗红，没人说话，只有收容箱里那枚迭代核心还在一下一下地敲击内壁。',
+        '目标留下的血迹一路断到排水沟边。{name}蹲下检查，发现旁边有一枚沾泥的护具扣件，判断目标只是丢下外壳逃走，并没有离开附近。',
+        '行动结束后，队员们在墙角找回一只掉落的通讯耳机；耳机里最后录下的，还是有人喊“别让它进来”。'
+      ],
+      clerk: [
+        '{name}刚把最后一页压平，门外就有人抱着另一摞文件出现，开口第一句是：“这次真的只有一份。”',
+        '下午的走廊像一条不断吐出新任务的传送带，{name}每解决一件，下一件就很有礼貌地从门缝底下滑进来。',
+        '同事们后来都承认，真正让他们安静下来的不是通知，而是{name}把笔帽“咔哒”一声扣上的动静。',
+        '那天的咖啡凉了两次，文件却一次也没送错；这件事被大家私下称为一个小奇迹。'
+      ],
+      grocery: [
+        '{name}刚把零钱盒合上，门口又进来一个熟客，先不买东西，先问今天街角发生了什么。',
+        '店里的收音机正好播到最热闹的段落，货架后面三个人同时转头，仿佛这也是本店的临时公告。',
+        '那天之后，邻居们来买盐、灯油和饼干时，都会顺手把自己的小道消息放在柜台上。',
+        '闭店前{name}数了一遍货，发现少的是一卷胶带，多的是七个完全没有写进账本的故事。'
+      ],
+      judge: [
+        '旁听席先是屏住笑，接着有人把咳嗽咳得过于认真；{name}敲了敲桌面，整间屋子才重新想起自己在法庭。',
+        '书记员的笔尖停在半空，等{name}把最荒唐的部分说完，才低头补上那句“秩序暂时恢复”。',
+        '这场插曲后来被写进内部备忘录，标题十分严肃，正文却被人画了一只小小的鸡。',
+        '休庭后，所有人都装作只讨论程序，只有门口的茶摊老板准确复述了每一句对白。'
+      ]
+    };
+    function hashText(value) {
+      let hash = 216;
+      for (const ch of String(value)) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+      return hash;
+    }
+    function personalized(text, name, race, role, group = 'custom', title = '') {
+      let body = String(text).replaceAll('{name}', name).replaceAll('{race}', race).replaceAll('{role}', role);
+      const pool = storyDetailPools[group] || storyDetailPools.common;
+      const detail = String(pool[hashText(name + '|' + title) % pool.length])
+        .replaceAll('{name}', name).replaceAll('{race}', race).replaceAll('{role}', role);
+      // 事件库已经写入具体动作和姓名时，保留原有节奏，不再追加统一尾巴。
+      if (String(text).includes('{name}')) return body;
+      if ([...body].length < 115 || hashText(title + name) % 2 === 0) body += ' ' + detail;
+      return body;
+    }
+    function makeNameEvent(name, role) {
+      // 支持中文音译、英文原名、混合写法和代号，例如“鲍勃Bob”“Lumiere-7”。
+      // 只把输入当作一个完整称呼使用，不拆首字、不猜谐音，也不根据汉字结构编故事。
+      const cases = [
+        {
+          title: '中英两套档案',
+          copy: '档案室同时收到两份关于“{name}”的记录，一份使用中文音译，一份保留原文拼写。两份记录的职位、照片和签名都对得上，只有系统坚持认为这是两个人。{name}被叫来确认时，负责录入的人已经准备好了两杯茶。',
+          result: '两份记录合并为一档，中文音译和原文拼写被并排列出；系统暂时把{ name }标记为“同一人，多种写法”。'.replace('{ name }', '{name}')
+        },
+        {
+          title: '点名停在半路',
+          copy: '主持人点到“{name}”时先读了中文部分，又看了一眼后面的字母，最后选择完整念完。会议室里有三个人同时抬头，只有真正的{ name }知道自己没有三个替身。'.replace('{ name }', '{name}'),
+          result: '点名规则增加了“按本人确认的读法执行”一项，{name}获得了下一场会议的首次发言权。'
+        },
+        {
+          title: '转录表上的第三种写法',
+          copy: '一张外文姓名转录表把“{name}”写出了第三种版本，字母和音译都对不上。负责抄录的人坚持说只是“看起来更顺”，{name}则把三种写法并排放在桌上，让他自己找出哪一个是原来的。',
+          result: '错误版本被划掉，{name}的档案旁加上红色批注：“姓名以本人提交的中文音译和原文拼写为准。”'
+        },
+        {
+          title: '签名像一条命令',
+          copy: '{name}在领取办公用品的便签上签名，中文音译和原文连在一起，旁边的编号刚好像一条简短命令。半小时后，三个人带着三种执行方案来问{name}从哪一项开始。',
+          result: '方案全部撤回，便签被贴在失物登记处；{name}以后领取办公用品必须使用方形签名框。'
+        },
+        {
+          title: '密封包的两种收件人',
+          copy: '一个写着“{name}”的密封包被送到桌上，封口完整，重量却轻得像一张请柬。送件人又拿出另一张写法不同、读音相近的标签，认真询问这两种写法是不是同一个人。',
+          result: '两张标签被订在同一份记录上，{name}得到一张正式的“中文音译与原文均有效”确认单。'
+        },
+        {
+          title: '名单上的两行名字',
+          copy: '临时名单把“{name}”拆成上下两行：中文部分在上一行，字母部分挤到了下一行。负责签到的人因此把它当成两个人，直到两行之间画上箭头，大家才发现只是排版错误。',
+          result: '名单恢复为一行，排版员向{name}道歉，并把这次换行事故收进了格式检查清单。'
+        },
+        {
+          title: '呼号在错误频道响起',
+          copy: '夜间值班时，通讯器里传来三次“{name}”，每次后面都接着一段不同的任务。{name}没有立刻回话，先让值班员查频道，结果发现三支队伍都把同一张旧值班表带在身上。',
+          result: '频道重新分配，旧值班表被收走；{name}在新表上被单独标注为“只接受一个任务”。'
+        },
+        {
+          title: '菜单上的取餐记号',
+          copy: '宴会菜单的甜点栏误印了“{name}”的姓名。厨师坚持说这不是错误，而是给贵宾准备的特别甜点名称；{name}只好亲自解释自己不是一道菜。',
+          result: '菜单恢复原名，{name}获得一份真正以自己称呼命名的茶点，味道只是普通饼干。'
+        }
+      ];
+      const item = pick(cases);
+      return {
+        title: item.title,
+        copy: interpolate(item.copy, name, '', role),
+        result: interpolate(item.result, name, '', role)
+      };
+    }
+    function getTitle(name, race, group) {
+      const pool = [...raceTitles[race], ...roleTitles[group]];
+      const title = pick(pool);
+      return Math.random() < .28 ? `${name}：${title}` : title;
+    }
+    const monthLabels = ['第一月','第二月','第三月','第四月','第五月','第六月','第七月','第八月','第九月','第十月','第十一月','第十二月'];
+    function interpolate(text, name, race, role) {
+      return String(text).replaceAll('{name}', name).replaceAll('{race}', race).replaceAll('{role}', role);
+    }
+    const pursuitTitles = new Set((roleEvents.specialField || []).map((entry) => entry[0]));
+    function resultPoolFor(group) {
+      return [...(resultPools[group] || resultPools.custom), ...genericResults];
+    }
+    function nextUniqueResult(group, usedResults, explicitResult) {
+      const pool = resultPoolFor(group);
+      if (explicitResult && !usedResults.has(explicitResult)) {
+        usedResults.add(explicitResult);
+        return explicitResult;
+      }
+      const available = pool.filter((item) => !usedResults.has(item));
+      const candidate = available.length ? pick(available) : '事情被顺利处理，相关人员把这一天记作一次值得记住的意外。';
+      usedResults.add(candidate);
+      return candidate;
+    }
+    function decorateEvent(entry, name, race, role, group) {
+      const title = interpolate(entry[0], name, race, role);
+      const copy = personalized(entry[1], name, race, role, group, title);
+      const explicitResult = entry[2] ? interpolate(entry[2], name, race, role) : '';
+      return { title, copy, explicitResult, isPursuit: group === 'specialField' && pursuitTitles.has(entry[0]) };
+    }
+    function buildEvents(name, race, role, group) {
+      const baseRolePool = roleEvents[group] || roleEvents.custom;
+      const overridePool = roleOverrides[role] || [];
+      const mandatoryRare = group === 'grocery';
+      // 特调局心理测试若抽中，固定占用第十二月，前十一月只生成其他事件。
+      const psychEnabled = (group === 'specialDirector' || group === 'specialField') && Math.random() < 0.55;
+      const usedResults = new Set();
+      const usedTitles = new Set();
+      const usedCopies = new Set();
+      const events = [];
+      const addEvent = (event) => {
+        if (events.length >= 12) return false;
+        if (usedTitles.has(event.title) || usedCopies.has(event.copy)) return false;
+        event.result = nextUniqueResult(group, usedResults, event.explicitResult || event.result || '');
+        delete event.explicitResult;
+        usedTitles.add(event.title); usedCopies.add(event.copy); events.push(event);
+        return true;
+      };
+      // “卡进杂货店墙里”是全职业可抽取的稀有事件；杂货店老板必定经历它。
+      if (mandatoryRare || Math.random() < 0.045) {
+        const rare = [universalRareEvents[0]];
+        rare.forEach((entry) => addEvent(decorateEvent(entry, name, race, role, group)));
+      }
+      // 角色专属事件优先，确保定制职位、局长事件和心理测试候选不会被普通事件挤掉。
+      overridePool.forEach((entry) => addEvent(decorateEvent(entry, name, race, role, group)));
+
+      if (events.length < 12) addEvent(decorateEvent(pick(baseRolePool), name, race, role, group));
+      const raceCopy = pick(raceNotes[race]);
+      const raceTitle = race + '特性：' + pick(['意外派上用场','今天也很有用','并不完全是优点']);
+      addEvent({ title: raceTitle, copy: personalized(raceCopy, name, race, role, group, raceTitle) });
+      addEvent(makeNameEvent(name, role));
+      const roleCandidates = sampleUnique([...baseRolePool, ...rolePoolSafe(role, group)], 30);
+      const pool = [
+        ...roleCandidates.map((e) => decorateEvent(e, name, race, role, group)),
+        ...(group === 'specialField' ? [] : commonEvents.map((e) => decorateEvent(e, name, race, role, group))),
+        ...raceNotes[race].map((e, i) => ({ title: race + '日常记录·' + (i + 1), copy: personalized(e, name, race, role) }))
+      ];
+      for (const event of sampleUnique(pool, pool.length)) { addEvent(event); if (events.length >= 12) break; }
+      // 先把普通事件补足，避免未抽中心理测试时少一个月。
+      const fallbackEvents = [
+        ['值班表上的空格', '{name}在值班表上发现一个没人认领的空格。大家都说那是排版问题，直到空格旁边的电话响了三次，每次都只问同一句：“今天谁负责？”', '空格被正式填上，负责填写的人获得了下一轮值班表的优先选择权。'],
+        ['被退回的申请', '{name}收到一份申请，退回理由只有“请补充必要内容”。申请人补交了一张纸，纸上写着“必要内容已补充”，并在下面画了一个箭头。', '申请获准通过，箭头被留在档案里，作为本年度最简洁的补充材料。'],
+        ['午后临时通知', '午后临时通知来得很快，快到{name}读完时，执行时间已经过去了。发通知的人坚持认为这说明大家效率很高。', '通知改为明日执行，所有人提前十分钟抵达，结果还是比通知晚了一步。']
+      ].map(entry => decorateEvent(entry, name, race, role, group));
+      for (const event of sampleUnique(fallbackEvents, fallbackEvents.length)) { addEvent(event); if (events.length >= 12) break; }
+      // 心理测试固定放在第十二月；抽中时只保留前十一条普通事件，再把测试放到最后。
+      if (psychEnabled) {
+        while (events.length > 11) {
+          const removed = events.pop();
+          usedTitles.delete(removed.title); usedCopies.delete(removed.copy); usedResults.delete(removed.result);
+        }
+        addEvent({ title: psychologicalTestEvent.title, copy: personalized(psychologicalTestEvent.copy, name, race, role, group, psychologicalTestEvent.title), isPsych: true });
+      }
+      const psych = events.find((event) => event.isPsych);
+      if (psych) {
+        const pursuitCount = events.filter((event) => event.isPursuit).length;
+        const psychResult = pursuitCount > 6
+          ? '心理测试结论：F（不合格）。追捕记录已经超过六次，测试员建议暂时离开高风险现场，先把睡眠补回来。'
+          : '心理测试结论：正常。追捕记录没有超过六次，测试员在表格上打了勾，并提醒你下次不要替收容箱保管钥匙。';
+        usedResults.delete(psych.result);
+        psych.result = psychResult;
+        usedResults.add(psychResult);
+      }
+      return events.slice(0, 12);
+    }
+    function rolePoolSafe(role, group) {
+      return roleOverrides[role] || [];
+    }
+    function annualTitleText(data) {
+      const prefix = data.name + '：';
+      return String(data.title).startsWith(prefix) ? String(data.title).slice(prefix.length) : String(data.title);
+    }
+    // 根据年度称号改变副文案，让称号真正像一年的总结，而不是固定套话。
+    function annualDescription(data) {
+      const title = annualTitleText(data);
+      const descriptions = {
+        '把混乱写成注释的人': '别人看见的是一团乱麻，你却总能找到第一行该从哪里拆。',
+        '年度最强大脑（本人否认）': '所有人都说这是巧合，只有你知道答案早就藏在细节里。',
+        '流程优化的隐形冠军': '会议少开了几场，流程少绕了几圈，而你选择不留下姓名。',
+        '机械组件保养优秀奖': '零件比闹钟更准，提示音比掌声更及时，你把日子重新拧回了正轨。',
+        '用零件续命的专业人士': '电量见底过，螺丝松动过，但你总能在最后一格电里完成任务。',
+        '全办公室最会响的人': '走廊先听见提示音，会议室再听见脚步声，你从未悄悄路过。',
+        '说走就走的行动派': '别人还在讨论从哪开始，你已经把门推开，并且顺手带回了结果。',
+        '会议室搬运冠军': '椅子、箱子和临时任务都被搬到了该在的位置，本人对此不予置评。',
+        '解决问题速度过快的人': '问题刚被说完就已经解决，只留下大家等待反应的几秒钟。',
+        '黑影人年度最佳搭档': '一个人负责出面，一个黑影负责补位，默契被写进了每一道影子里。',
+        '最会和自己开会的人': '会议室里总有两种意见，而你负责让它们准时达成一致。',
+        '走廊里的双重身影': '走廊里常常先经过一道影子，再经过你本人，大家已经学会先打两次招呼。',
+        '把饭局开成协商会的人': '茶先斟满，筷子先放下，许多难谈的事就在一顿饭里有了转圜。',
+        '礼数周全的年度代表': '每一句问候都有来处，每一次落座都有讲究，体面在你手里变成了行动力。',
+        '茶桌上的战略家': '最重要的决定未必写在文件上，有些答案是在你端起茶杯之后出现的。',
+        '把危机变成议程的人': '警报没有消失，只是被你排进了下一页、再下一页，最后变成了可以处理的议程。',
+        '最会让流程继续的人': '门会卡住，章会缺一枚，但你总能找到下一步，让事情继续往前走。',
+        '会议桌上的定海神针': '意见可以摇摆，椅子可以挪动，只有你始终没有离开自己的位置。',
+        '报告写得最像故事的人': '现场的灰尘、脚步和那句抱怨，最后都被你写进了档案，连沉默都有了时间。',
+        '临时任务的幸存者': '临时任务一封接一封，你已经学会在打开之前先看清截止时间。',
+        '低调但不太低调的行动者': '你总说自己只是顺手帮忙，结果每次都站在事情的正中央。',
+        '感染区的追踪者': '警戒灯亮过，血迹干过，你仍沿着最后一枚痕迹继续往前。',
+        '迭代者收容记录保持者': '收容门开合了无数次，你仍把每一次异常写得清清楚楚。',
+        '警戒线之外的最后一步': '别人停在警戒线内，而你负责确认危险究竟有没有走远。',
+        '把混乱排成队的人': '文件会堆，日程会撞，但你总能让下一件事找到入口。',
+        '日程表的守护者': '连午休都要预约，幸好你还给生活留出了一条缝。',
+        '文件不会自己走丢的人': '文件都被找回来了，至于它们为什么会走丢，只有你知道。',
+        '职位尚未定义但已被依赖的人': '职位栏写得含糊，大家需要帮忙时却都准确地找到了你。',
+        '临时专家年度认证': '每个突发状况都临时授予你一项新的专业资格，年底已经数不清拿过多少种。',
+        '职责边界的探索者': '职责边界往外挪了一点又一点，最后整层楼都在等你决定下一步。',
+        '全街区都认识的店主': '店门一开，消息、零钱和熟客一起进门，连街角的风都认得你。',
+        '能在货架缝里解决问题的人': '问题藏在货架后、纸箱底和零钱盒旁，但你总能把它们一一拎出来。',
+        '年度找零与传闻管理者': '找零要对，传闻也要对，你把柜台变成了街区最可靠的消息站。',
+        '法庭秩序的临时修复者': '法槌会滚，证物会跑，但你总能把现场重新拼回庄严模样。',
+        '判决书之外的裁定者': '有些问题不在案卷里，却总要有人给出答案，而你恰好听见了它们。',
+        '让鸡也遵守程序的人': '连一只闯进法庭的鸡都有出场顺序，你坚持万事先讲规矩。'
+      };
+      if (descriptions[title]) return descriptions[title];
+      if (/感染|迭代|警戒|收容/.test(title)) return '称号「' + title + '」不是装饰，而是你一次次走过警戒线后留下的证明。';
+      if (/店主|货架|找零|街区/.test(title)) return '称号「' + title + '」写在柜台边，也写在每个熟客带来的故事里。';
+      if (/法庭|判决|鸡/.test(title)) return '称号「' + title + '」经得起法槌、便签和旁听席的突然发言。';
+      return '称号「' + title + '」不是评语，而是你亲手留下的十二个月。';
+    }
+    function renderCard(data) {
+      const eventsHTML = data.events.map((e, i) => `<article class="event-item"><div class="event-index">${monthLabels[i]}</div><div><h3 class="event-title">${escapeHTML(e.title)}</h3><p class="event-copy">${escapeHTML(e.copy)}</p><p class="event-result"><strong>结果：</strong>${escapeHTML(e.result)}</p></div></article>`).join('');
+      cardPreview.innerHTML = `<div class="summary-card" id="summaryCard"><div class="card-grid-lines"></div><div class="card-top"><div class="card-kicker">FICTIONAL GOVERNMENT ARCHIVE</div><div class="card-code">FILE / ${data.code}</div></div><div class="identity"><div><h2 class="identity-name">${escapeHTML(data.name)}</h2><div class="identity-meta">${escapeHTML(data.race)}　·　${escapeHTML(data.role)}<br>年度记录：216　|　共 12 条事件</div></div><div class="seal">年度<br>结算<br>216</div></div><div class="title-block"><div class="title-label">年度称号 / ANNUAL TITLE</div><div class="annual-title">${escapeHTML(data.title)}</div><div class="annual-desc">${escapeHTML(annualDescription(data))}</div></div><div class="events">${eventsHTML}</div><div class="card-footer"><span>档案状态：已归档</span><span>仅供本人保存与分享</span></div></div>`;
+    }
+    function textVersion(data) {
+      return `【年度结算档案 · 216】
+姓名：${data.name}
+种族：${data.race}
+职位：${data.role}
+年度称号：${data.title}
+
+${data.events.map((e,i) => `${monthLabels[i]}｜${e.title}
+${e.copy}
+结果：${e.result}`).join('\\n\\n')}
+
+—— 虚构政府年度档案`;
+    }
+    function showToast(message) { toast.textContent = message; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove('show'), 2200); }
+    function saveHistory(data) {
+      const history = JSON.parse(localStorage.getItem('yearArchiveHistory') || '[]');
+      history.unshift({ name:data.name, race:data.race, role:data.role, title:data.title, at:Date.now() });
+      localStorage.setItem('yearArchiveHistory', JSON.stringify(history.slice(0, 6)));
+      renderHistory();
+    }
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem('yearArchiveHistory') || '[]');
+      $('#historySection').hidden = !history.length;
+      $('#historyList').innerHTML = history.map(h => `<span class="history-item" title="${escapeHTML(h.title)}">${escapeHTML(h.name)} · ${escapeHTML(h.race)} · ${escapeHTML(h.role)}</span>`).join('');
+    }
+    function readForm() {
+      const name = $('#name').value.trim();
+      const race = $('#race').value;
+      const selectedRole = roleSelect.value;
+      const role = selectedRole === '其他职位' ? customRoleInput.value.trim() : selectedRole;
+      if (name.length < 2 || name.length > 12) throw new Error('姓名或代号需要填写 2—12 个字符。');
+      if (selectedRole === '其他职位' && role.length < 2) throw new Error('请填写自定义职位。');
+      return {name, race, role, group: roleGroup(role)};
+    }
+    function generate() {
+      try {
+        const base = readForm();
+        current = {...base, title:getTitle(base.name, base.race, base.group), events:buildEvents(base.name, base.race, base.role, base.group), code:Math.random().toString(36).slice(2, 7).toUpperCase()};
+        renderCard(current);
+        emptyState.hidden = true;
+        resultState.hidden = false;
+        $('#resultSubtitle').textContent = `${current.race} · ${current.role} · 12 条年度事件`;
+        saveHistory(current);
+        error.textContent = '';
+        if (window.innerWidth < 881) document.querySelector('.preview-panel').scrollIntoView({behavior:'smooth', block:'start'});
+      } catch (e) { error.textContent = e.message; }
+    }
+    roleSelect.addEventListener('change', () => { customRoleWrap.classList.toggle('is-visible', roleSelect.value === '其他职位'); if (roleSelect.value === '其他职位') customRoleInput.focus(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); generate(); });
+    $('#rerollBtn').addEventListener('click', generate);
+    $('#editBtn').addEventListener('click', () => { document.querySelector('.form-panel').scrollIntoView({behavior:'smooth', block:'start'}); $('#name').focus(); });
+    $('#clearHistory').addEventListener('click', () => { localStorage.removeItem('yearArchiveHistory'); renderHistory(); showToast('本机历史已清除'); });
+    $('#copyBtn').addEventListener('click', async () => { if (!current) return; try { await navigator.clipboard.writeText(textVersion(current)); showToast('文字版已复制'); } catch { showToast('复制失败，请手动选择文字'); } });
+
+    function roundedRect(ctx, x, y, w, h, r, fill) { ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); if(fill) ctx.fill(); }
+    function wrapText(ctx, text, maxWidth) { const lines=[]; let line=''; for (const char of [...text]) { const test=line+char; if(ctx.measureText(test).width > maxWidth && line) { lines.push(line); line=char; } else line=test; } if(line) lines.push(line); return lines; }
+    function drawCardToCanvas(data) {
+      const canvas = document.createElement('canvas'); canvas.width=1080; canvas.height=1920; const ctx=canvas.getContext('2d');
+      const bg=ctx.createLinearGradient(0,0,1080,1920); bg.addColorStop(0,'#102337'); bg.addColorStop(.52,'#173b56'); bg.addColorStop(1,'#102c42'); ctx.fillStyle=bg; ctx.fillRect(0,0,1080,1920);
+      ctx.strokeStyle='rgba(112,220,234,.15)'; ctx.lineWidth=2; for(let x=0;x<1080;x+=38){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,1450);ctx.stroke();} for(let y=0;y<1500;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1080,y);ctx.stroke();}
+      ctx.strokeStyle='rgba(112,220,234,.22)'; ctx.lineWidth=3; ctx.strokeRect(46,46,988,1828); ctx.strokeStyle='rgba(232,184,94,.45)'; ctx.strokeRect(60,60,960,1800);
+      const gold='#e8b85e', cyan='#57d7e9', white='#edf7fb', light='#b9d2d7';
+      ctx.fillStyle=cyan; ctx.font='700 21px Arial, "Microsoft YaHei"'; ctx.letterSpacing='3px'; ctx.fillText('FICTIONAL GOVERNMENT ARCHIVE', 88, 120); ctx.fillStyle='rgba(237,247,251,.6)'; ctx.font='15px Arial'; ctx.fillText(`FILE / ${data.code}`, 830, 120);
+      ctx.strokeStyle='rgba(184,230,235,.24)'; ctx.beginPath(); ctx.moveTo(88,150); ctx.lineTo(992,150); ctx.stroke();
+      ctx.fillStyle=white; ctx.font='700 54px "Microsoft YaHei", Arial'; ctx.fillText(data.name, 88, 250); ctx.fillStyle='#acd0d6'; ctx.font='20px "Microsoft YaHei", Arial'; ctx.fillText(`${data.race}　·　${data.role}`, 88, 290); ctx.fillText('年度记录：216　|　共 12 条事件', 88, 322);
+      ctx.strokeStyle=gold; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(950,245,45,0,Math.PI*2); ctx.stroke(); ctx.fillStyle=gold; ctx.font='15px "Microsoft YaHei"'; ctx.textAlign='center'; ctx.fillText('年度',950,230);ctx.fillText('结算',950,251);ctx.fillText('216',950,272);ctx.textAlign='left';
+      ctx.fillStyle='rgba(5,17,29,.32)'; roundedRect(ctx,88,365,904,145,8,true); ctx.fillStyle=gold; ctx.fillRect(88,365,5,145); ctx.fillStyle='#a8c8cf'; ctx.font='15px "Microsoft YaHei"'; ctx.fillText('年度称号 / ANNUAL TITLE', 120, 402); ctx.fillStyle=white; ctx.font='700 31px "Microsoft YaHei"'; ctx.fillText(data.title,120,447); ctx.fillStyle='#bfd9dd'; ctx.font='16px "Microsoft YaHei"'; ctx.fillText(annualDescription(data),120,481);
+      let y=535; const w=904; data.events.forEach((e,i)=>{ ctx.fillStyle='rgba(8,24,38,.35)'; roundedRect(ctx,88,y,w,96,7,true); ctx.strokeStyle='rgba(183,230,235,.14)'; ctx.stroke(); ctx.fillStyle=gold; ctx.font='700 14px "Microsoft YaHei"'; ctx.fillText(monthLabels[i],108,y+27); ctx.fillStyle=white; ctx.font='700 17px "Microsoft YaHei"'; ctx.fillText(e.title,185,y+26); ctx.fillStyle=light; ctx.font='12px "Microsoft YaHei"'; const lines=wrapText(ctx,e.copy,790); lines.slice(0,2).forEach((line,k)=>ctx.fillText(line,185,y+49+k*16)); ctx.fillStyle=gold; ctx.font='12px "Microsoft YaHei"'; const resultLine=wrapText(ctx,'结果：'+e.result,790)[0]; ctx.fillText(resultLine,185,y+85); y+=103; });
+      ctx.strokeStyle='rgba(184,230,235,.22)'; ctx.beginPath(); ctx.moveTo(88,1822); ctx.lineTo(992,1822); ctx.stroke(); ctx.fillStyle='rgba(191,220,224,.62)'; ctx.font='14px "Microsoft YaHei"'; ctx.fillText('档案状态：已归档',88,1850); ctx.textAlign='right'; ctx.fillText('仅供本人保存与分享',992,1850); ctx.textAlign='left'; return canvas;
+    }
+    function wrapTextWithFont(text, font, maxWidth) {
+      const canvas=document.createElement('canvas'); const ctx=canvas.getContext('2d'); ctx.font=font;
+      return wrapText(ctx,String(text),maxWidth);
+    }
+    function drawDetailLongCanvas(data) {
+      const width=1080, margin=72, contentWidth=width-margin*2, lineHeight=30;
+      const titleFont='700 28px "Microsoft YaHei", Arial';
+      const bodyFont='18px "Microsoft YaHei", Arial';
+      const resultFont='700 18px "Microsoft YaHei", Arial';
+      const titleLines=wrapTextWithFont(data.title,titleFont,contentWidth-100);
+      const descLines=wrapTextWithFont(annualDescription(data),'16px "Microsoft YaHei", Arial',contentWidth-40);
+      const blocks=data.events.map((event,index)=>({
+        event,
+        titleLines:wrapTextWithFont(monthLabels[index]+'　'+event.title,titleFont,contentWidth-32),
+        copyLines:wrapTextWithFont(event.copy,bodyFont,contentWidth-32),
+        resultLines:wrapTextWithFont('结果：'+event.result,resultFont,contentWidth-32)
+      }));
+      const blockHeight=b=>35+b.titleLines.length*38+18+b.copyLines.length*lineHeight+18+b.resultLines.length*30+28;
+      let height=250+titleLines.length*38+descLines.length*28+blocks.reduce((sum,b)=>sum+blockHeight(b)+18,0)+90;
+      const canvas=document.createElement('canvas'); canvas.width=width; canvas.height=Math.max(1920,Math.ceil(height));
+      const ctx=canvas.getContext('2d'); const bg=ctx.createLinearGradient(0,0,0,canvas.height);
+      bg.addColorStop(0,'#102337'); bg.addColorStop(.5,'#173b56'); bg.addColorStop(1,'#102c42'); ctx.fillStyle=bg; ctx.fillRect(0,0,width,canvas.height);
+      ctx.strokeStyle='rgba(112,220,234,.18)'; ctx.lineWidth=2;
+      for(let x=0;x<width;x+=38){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+      for(let y=0;y<canvas.height;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+      ctx.strokeStyle='rgba(112,220,234,.25)'; ctx.lineWidth=3; ctx.strokeRect(42,42,width-84,canvas.height-84);
+      ctx.strokeStyle='rgba(232,184,94,.5)'; ctx.lineWidth=2; ctx.strokeRect(58,58,width-116,canvas.height-116);
+      const gold='#e8b85e',cyan='#57d7e9',white='#edf7fb',light='#b9d2d7'; let y=112;
+      ctx.fillStyle=cyan; ctx.font='700 20px Arial, "Microsoft YaHei"'; ctx.fillText('FICTIONAL GOVERNMENT ARCHIVE / COMPLETE RECORD',margin,y);
+      ctx.fillStyle='rgba(237,247,251,.6)'; ctx.font='15px Arial'; ctx.textAlign='right'; ctx.fillText('FILE / '+data.code,width-margin,y); ctx.textAlign='left';
+      y+=72; ctx.fillStyle=white; ctx.font='700 54px "Microsoft YaHei", Arial'; ctx.fillText(data.name,margin,y);
+      y+=42; ctx.fillStyle='#acd0d6'; ctx.font='20px "Microsoft YaHei", Arial'; ctx.fillText(data.race+'　·　'+data.role+'　·　216年',margin,y);
+      y+=45; ctx.strokeStyle='rgba(184,230,235,.24)'; ctx.beginPath();ctx.moveTo(margin,y);ctx.lineTo(width-margin,y);ctx.stroke();
+      y+=52; ctx.fillStyle=gold; ctx.font='15px "Microsoft YaHei"';ctx.fillText('年度称号 / ANNUAL TITLE',margin,y);
+      y+=42;ctx.fillStyle=white;ctx.font=titleFont;titleLines.forEach(line=>{ctx.fillText(line,margin,y);y+=38;});
+      y+=2;ctx.fillStyle='#bfd9dd';ctx.font='16px "Microsoft YaHei"';descLines.forEach(line=>{ctx.fillText(line,margin,y);y+=28;}); y+=32;
+      blocks.forEach(block=>{const h=blockHeight(block),top=y;ctx.fillStyle='rgba(8,24,38,.48)';roundedRect(ctx,margin,top,contentWidth,h,10,true);ctx.strokeStyle='rgba(183,230,235,.2)';ctx.stroke();y+=35;ctx.fillStyle=gold;ctx.font=titleFont;block.titleLines.forEach(line=>{ctx.fillText(line,margin+18,y);y+=38;});y+=12;ctx.fillStyle=light;ctx.font=bodyFont;block.copyLines.forEach(line=>{ctx.fillText(line,margin+18,y);y+=lineHeight;});y+=15;ctx.fillStyle=gold;ctx.font=resultFont;block.resultLines.forEach(line=>{ctx.fillText(line,margin+18,y);y+=30;});y=top+h+18;});
+      ctx.strokeStyle='rgba(184,230,235,.22)';ctx.beginPath();ctx.moveTo(margin,canvas.height-78);ctx.lineTo(width-margin,canvas.height-78);ctx.stroke();ctx.fillStyle='rgba(191,220,224,.7)';ctx.font='14px "Microsoft YaHei"';ctx.fillText('档案状态：已归档 · 完整事件记录',margin,canvas.height-45);ctx.textAlign='right';ctx.fillText('仅供本人保存与分享',width-margin,canvas.height-45);ctx.textAlign='left';return canvas;
+    }
+    $('#downloadBtn').addEventListener('click',()=>{if(!current)return;const canvas=drawCardToCanvas(current);const a=document.createElement('a');a.download='年度结算档案-'+current.name+'.png';a.href=canvas.toDataURL('image/png');a.click();showToast('年度卡片 PNG 已生成');});
+    $('#detailDownloadBtn').addEventListener('click',()=>{if(!current)return;const canvas=drawDetailLongCanvas(current);const a=document.createElement('a');a.download='年度结算档案-'+current.name+'-完整记录.png';a.href=canvas.toDataURL('image/png');a.click();showToast('完整事件长图已生成');});
+    renderHistory();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
